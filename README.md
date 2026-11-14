@@ -121,7 +121,7 @@ if __name__ == "__main__":
 작성 코드
 ```text
 class Quiz:
-    def __init__(self, question, choices, answer):
+    def __init__(self, question, choices, answer): # 매개변
         if not isinstance(question, str) or question.strip() == "":
             raise ValueError("문제는 비어 있을 수 없습니다.")
 
@@ -174,6 +174,11 @@ class Quiz:
 
 - JSON 저장을 위한 딕셔너리 변환
 
+추가 개념:
+
+- to_dict(self)가 인스턴스 메서드인 이유 : 이미 만들어진 개별 퀴즈 객체의 정보를 딕셔너리로 바꾸는 것
+- from_dict(cls, data)가 클래스 메서드인 이유 : from_dict를 호출하는 시점에는 아직 퀴즈 객체가 만들어지기 전이기 때문에 딕셔너리 데이터를 가지고 객체를 만들기 위해 클래스 사용
+
 ---
 
 ### `quiz_game.py`
@@ -187,13 +192,14 @@ class Quiz:
 - 초기 설정
 ```text
 import json
-import os
+import os # 파일 존재 확
 from quiz import Quiz
 ```
 
-- 자동 초기화
+- QuizGame 클래스 생성 및 자동 초기화
 ```text
-def __init__(self):
+class QuizGame:
+    def __init__(self):
         self.quizzes = []
         self.best_score = None
         self.best_total = 0
@@ -201,6 +207,19 @@ def __init__(self):
         base_dir = os.path.dirname(os.path.abspath(__file__))
         self.state_path = os.path.join(base_dir, "state.json")
 ```
+__file__ : 지금 실행 중인 이 코드 파일의 경로
+
+os.path.abspat : 절대 경로
+
+os.path.dirname : 폴더 이름
+
+⇒ 현재 실행 중인 파이썬 파일이 들어있는 폴더의 전체 주소
+
+     ex) C:\Project
+
+os.path.join(A, B): A라는 폴더 경로와 B라는 파일 이름을 합쳐서 하나의 완성된 경로로 만듦
+
+⇒ C:\Project\state.json
 
 - 디폴트 퀴즈 생성
 ```text
@@ -245,6 +264,9 @@ def show_menu(self):
         print("5. 저장 후 종료")
 ```
 
+<img width="319" height="196" alt="image" src="https://github.com/user-attachments/assets/4887305a-1bd7-4f34-874f-9a1d1dd0989e" />
+
+
 - 숫자 입력 검증
 ```text
 def input_number(self, message, min_value, max_value):
@@ -268,6 +290,16 @@ def input_number(self, message, min_value, max_value):
             return number
 ```
 
+<img width="375" height="191" alt="image" src="https://github.com/user-attachments/assets/7f3404ae-242e-45d1-b5ef-9203a0ab07e2" />
+
+
+try-except
+
+int(value)는 만약 사용자가 "abc"라고 입력했는데 int("abc")를 실행하면, 파이썬은 ValueError라는 에러가 뜨며 프로그램을 즉시 강제 종료함.
+
+int(value)를 시도하다가 에러가 발생하면, 프로그램이 멈추는 대신 except ValueError: 칸으로 이동해서, "숫자를 입력해야 합니다."라고 친절하게 알려주고 다시 입력을 받는 것.
+
+
 - 문자 입력 검증
 ```text
 def input_text(self, message):
@@ -280,6 +312,9 @@ def input_text(self, message):
 
             return value
 ```
+
+<img width="349" height="125" alt="image" src="https://github.com/user-attachments/assets/e4dd5484-c344-4cb4-bb1e-c327e270a5d8" />
+
 
 - 퀴즈 플레이 기능
 ```text
@@ -316,7 +351,11 @@ def play_quiz(self):
 
         self.save_data()
 ```
+<img width="689" height="191" alt="image" src="https://github.com/user-attachments/assets/9c6bc50f-fe14-40cc-9f41-7bbb6c986352" />
 
+<img width="740" height="193" alt="image" src="https://github.com/user-attachments/assets/ff874feb-4623-4e8a-b735-ad262d070504" />
+
+<img width="308" height="93" alt="image" src="https://github.com/user-attachments/assets/21263ef7-8f8c-40aa-a82b-666df8ab7db5" />
 
 - 퀴즈 추가 기능
 ```text
@@ -341,6 +380,9 @@ def add_quiz(self):
             print("퀴즈 추가에 실패했습니다.")
             print(error)
 ```
+rangae(a, b) : a <= 출력값 < b 
+
+<img width="509" height="219" alt="image" src="https://github.com/user-attachments/assets/32e7cdc0-4e65-4121-ac4d-9c70ab8b765c" />
 
 - 퀴즈 목록 보기
 ```text
@@ -361,6 +403,10 @@ def show_quizzes(self):
             print(f"   정답: {quiz.answer}번 {correct_text}")
 ```
 
+<img width="696" height="1129" alt="image" src="https://github.com/user-attachments/assets/5cb9a7f8-15b4-47d5-9865-e3ee887f8d03" />
+ 
+퀴즈 주제 선정 이유 : 현재 업무에 기인함.
+ 
 - 최고 점수 관리
 ```text
 def show_best_score(self):
@@ -371,6 +417,9 @@ def show_best_score(self):
         else:
             print(f"최고 점수: {self.best_score} / {self.best_total}")
 ```
+
+<img width="321" height="271" alt="image" src="https://github.com/user-attachments/assets/14a89dd7-7578-4ff0-b72e-70bcb8011969" />
+
 - 데이터 저장 및 불러오기
 ```text
 def save_data(self):
@@ -386,6 +435,27 @@ def save_data(self):
         except OSError:
             print("데이터 저장 중 오류가 발생했습니다.")
 ```
+
+self.quizzes 안에는 Quiz라는 클래스의 객체들이 들어있습니다. 컴퓨터는 객체 그 자체를 파일에 바로 저장할 수 없기 때문에, 각 객체를 to_dict() 메서드를 써서 딕셔너리 형태(글자 데이터)로 변환하여 리스트로 만듭니다. (리스트 컴프리헨션)
+
+encoding="utf-8": 한글이 깨지지 않게 저장하기 위한 설정
+
+with: 파일을 다 쓰고 나면 자동으로 닫아줌
+
+json.dump(data, file): data라는 파이썬 딕셔너리를 file에 JSON 형식으로 써넣습니다.
+
+ensure_ascii=False: 이게 없으면 한글이 \u1234처럼 이상하게 보입니다. 한글을 그대로 저장하라는 뜻입니다.
+
+indent=4: 파일 내용을 들여쓰기(4칸) 해서 사람이 보기 좋게(예쁘게) 저장합니다.
+
+<객체→딕셔너리→json>
+
+객체는 "사용하기 편하지만 저장할 수 없고",
+
+JSON은 "저장하기 편하지만 바로 기능을 쓸 수 없습니다."
+
+그래서 그 중간 다리 역할로 딕셔너리를 써서 서로 변환하는 것입니다.
+
 ```text
 def load_data(self):
         if not os.path.exists(self.state_path):
@@ -421,6 +491,14 @@ def load_data(self):
             self.save_data()
 ```
 
+data.get("quizzes", []): 딕셔너리에서 "quizzes"라는 키를 찾습니다. 만약 키가 없으면 에러를 내는 대신 빈 리스트([])를 가져옴
+
+JSONDecodeError: 파일 내용이 엉망일 때 (글자가 깨짐)
+
+KeyError: 필요한 데이터(예: "quizzes")가 없을 때
+
+TypeError/ValueError: 데이터 형식이 잘못되었을 때
+
 - 메뉴 실행
 ```text
     def run(self):
@@ -453,6 +531,10 @@ def load_data(self):
                 break
 ```
 
+<img width="325" height="195" alt="image" src="https://github.com/user-attachments/assets/4f025af0-8f5d-406a-99da-c6d81413a56c" />
+
+break:반복문이 아직 끝날 차례가 아니더라도, break를 만나는 순간 가장 가까운 반복문 블록을 즉시 탈출하여 그 다음 코드를 실행
+
 ---
 
 ### `state.json`
@@ -461,7 +543,6 @@ def load_data(self):
 
 프로그램에서 추가한 퀴즈나 최고 점수 등의 정보가 저장됩니다.
 
-예시 구조:
 
 ```json
 {
@@ -547,13 +628,6 @@ cd E1-2-Mission-1
 ```bash
 python main.py
 ```
-
-또는 환경에 따라 다음 명령어를 사용할 수 있습니다.
-
-```bash
-python3 main.py
-```
-
 ---
 
 ## 7. 사용 방법
@@ -599,30 +673,7 @@ quiz.py의 Quiz 객체를 이용해 문제 출력 및 정답 확인
 
 ---
 
-## 9. 개발 순서
-
-일반적인 개발 순서는 다음과 같습니다.
-
-```text
-1. 프로젝트 폴더 생성
-2. README.md, .gitignore 파일 생성
-3. quiz.py 파일 작성
-4. Quiz 클래스 구현
-5. quiz_game.py 파일 작성
-6. QuizGame 클래스 구현
-7. main.py 파일 작성
-8. 프로그램 실행 테스트
-9. JSON 저장 및 불러오기 기능 구현
-10. Git으로 버전 관리
-11. GitHub 원격 저장소 연결
-12. 브랜치 생성 및 기능 개발
-13. main 브랜치에 병합
-14. GitHub에 push
-```
-
----
-
-## 10. Git 사용 기록
+## 9. Git 사용 기록
 
 이 프로젝트에서는 Git을 사용하여 버전 관리를 진행했습니다.
 
@@ -665,7 +716,7 @@ git merge feature/play-quiz
 ### 원격 저장소 연결
 
 ```bash
-git remote add origin 본인_GitHub_저장소_URL
+git remote add origin https://github.com/anahayoung-cpu/E1-2-Mission.git
 ```
 
 ### GitHub에 업로드
@@ -683,34 +734,62 @@ git pull
 ### 원격 저장소 복제
 
 ```bash
-git clone 본인_GitHub_저장소_URL
+git clone https://github.com/anahayoung-cpu/E1-2-Mission.git
 ```
+
+### 브랜치 구조 확인 : git log --graph
+
+<img width="888" height="1176" alt="image" src="https://github.com/user-attachments/assets/dff3be19-661a-4c2e-8de9-8ecd462ede5f" />
+
 
 ---
 
-## 11. 커밋 예시
+## 10. 커밋 이력
 
 프로젝트를 진행하면서 기능 단위로 커밋을 작성했습니다.
 
-예시:
+### 커밋 규칙
 
+#### 1. 커밋 단위
+- 하나의 커밋에는 하나의 논리적 작업만 포함합니다.
+- 기능 추가, 버그 수정, 리팩토링, 문서 수정은 가능한 한 분리하여 커밋합니다.
+- 여러 파일을 수정하더라도 하나의 목적을 위한 변경이면 하나의 커밋으로 묶을 수 있습니다.
+
+#### 2. 커밋 메시지 형식
+커밋 메시지는 다음 형식을 따릅니다.
+
+Prefix: Scope: 설명
+
+예시:
+- Feat: Quiz: 퀴즈 시작 기능 추가
+- Fix: Save: 점수 저장 파일 생성 오류 수정
+- Docs: README: 실행 방법 설명 추가
+
+#### 3. Prefix 종류
+- Feat: 새로운 기능 추가
+- Fix: 버그 수정
+- Docs: 문서 수정
+- Refactor: 코드 구조 개선(기능 변화 없음)
+- Test: 테스트 코드 추가/수정
+
+#### 4. 커밋 기록
 ```text
 Init: 프로젝트 기본 파일 생성
-Docs: README 기본 내용 작성
+Chore: 프로젝트 기본 구조 생성
 Feat: Quiz 클래스 구현
-Feat: QuizGame 클래스 기본 구조 구현
-Feat: 퀴즈 추가 기능 구현
-Feat: 퀴즈 출제 기능 구현
-Feat: 점수 계산 기능 구현
-Feat: JSON 저장 기능 구현
-Feat: JSON 불러오기 기능 구현
-Fix: 입력값 예외 처리 추가
-Docs: README 실행 방법 추가
+Feat: QuizGame 클래스와 기본 기능 구현
+Chore: 오타수정
+Chore: json 저장
+Feat: 퀴즈 시작 안내 문구 추가
+Feat: 퀴즈 시작 안내 문구 수정
+Docs: README 작성
+Feat: 퀴즈 문제 변경
+Docs: README 업데이트
 ```
 
 ---
 
-## 12. 브랜치 전략
+## 11. 브랜치 전략
 
 기본 브랜치는 `main`을 사용했습니다.
 
@@ -729,75 +808,264 @@ git checkout main
 git merge feature/play-quiz
 ```
 
----
-
-## 13. 사용한 기술
-
-- Python
-- JSON
-- Git
-- GitHub
-- VSCode
 
 ---
 
-## 14. 배운 점
+## 12. 대규모(1000개 이상) 퀴즈에 대한 성능·메모리·검색속도 테스트
 
-이 프로젝트를 통해 다음 내용을 학습했습니다.
+```bash
+import json
+import time
+import tracemalloc
 
-- Python 클래스와 객체를 이용한 구조화된 프로그램 작성
-- 파일을 여러 개로 나누어 역할별로 관리하는 방법
-- 사용자 입력을 받아 콘솔 프로그램을 만드는 방법
-- JSON 파일을 이용해 데이터를 저장하고 불러오는 방법
-- Git을 이용한 버전 관리 방법
-- GitHub 원격 저장소에 프로젝트를 업로드하는 방법
-- 브랜치를 이용해 기능을 분리하여 개발하는 방법
+TEST_FILE = "test_quizzes.json"
 
----
 
-## 15. 실행 예시
+def make_dummy_quizzes(n=1000):
+    quizzes = []
+    for i in range(n):
+        quizzes.append({
+            "id": i,
+            "question": f"문제 {i}",
+            "answer": f"정답 {i}",
+            "category": "테스트",
+            "difficulty": "easy"
+        })
+    return quizzes
 
-```text
-===== 퀴즈 게임 =====
-1. 퀴즈 풀기
-2. 퀴즈 추가
-3. 퀴즈 목록 보기
-4. 최고 점수 확인
-5. 저장 후 종료
 
-메뉴를 선택하세요: 1
+def create_test_file(n=1000):
+    quizzes = make_dummy_quizzes(n)
+    with open(TEST_FILE, "w", encoding="utf-8") as f:
+        json.dump(quizzes, f, ensure_ascii=False, indent=2)
 
-===== 퀴즈 시작 =====
-각 문제의 정답 번호를 1~4 중에서 입력하세요.
 
-문제 1. 파이썬에서 리스트를 만들 때 사용하는 기호는?
-1. ()
-2. []
-3. {}
-4. <>
+def load_quizzes():
+    with open(TEST_FILE, "r", encoding="utf-8") as f:
+        return json.load(f)
 
-정답 번호 입력: 2
-정답입니다!
 
-최종 점수: 1/1
+def find_quiz_linear(quizzes, target_id):
+    for quiz in quizzes:
+        if quiz["id"] == target_id:
+            return quiz
+    return None
+
+
+def save_quizzes(quizzes):
+    with open(TEST_FILE, "w", encoding="utf-8") as f:
+        json.dump(quizzes, f, ensure_ascii=False, indent=2)
+
+
+def benchmark():
+    print("=== 테스트 파일 생성 ===")
+    create_test_file(1000)
+
+    print("=== 메모리/로드 테스트 ===")
+    tracemalloc.start()
+
+    start = time.perf_counter()
+    quizzes = load_quizzes()
+    load_time = time.perf_counter() - start
+
+    current, peak = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
+
+    print(f"로드 시간: {load_time:.6f}초")
+    print(f"현재 메모리: {current / 1024:.2f} KB")
+    print(f"최대 메모리: {peak / 1024:.2f} KB")
+
+    print("\n=== 검색 테스트 ===")
+    start = time.perf_counter()
+    for _ in range(1000):  # 여러 번 반복해서 측정
+        find_quiz_linear(quizzes, 999)  # 마지막 항목 탐색 = 최악에 가까운 경우
+    search_time = time.perf_counter() - start
+
+    print(f"1000회 검색 시간: {search_time:.6f}초")
+    print(f"1회 평균 검색 시간: {search_time / 1000:.10f}초")
+
+    print("\n=== 저장 테스트 ===")
+    quizzes[0]["question"] = "수정된 문제"
+
+    start = time.perf_counter()
+    save_quizzes(quizzes)
+    save_time = time.perf_counter() - start
+
+    print(f"저장 시간: {save_time:.6f}초")
+
+
+if __name__ == "__main__":
+    benchmark()
 ```
+## 1000개 퀴즈 성능 테스트
+
+### 테스트 조건
+- 데이터 수: 1000개 더미 퀴즈
+- 저장 형식: JSON
+- 측정 항목: 로드 시간, 검색 시간, 저장 시간, 메모리 사용량
+- 측정 방법: `time.perf_counter()`, `tracemalloc` 사용
+
+### 테스트 방식
+- 프로그램 시작 시 전체 JSON 파일을 로드
+- ID가 999인 퀴즈를 1000회 반복 검색
+- 퀴즈 1개 수정 후 전체 JSON 파일 다시 저장
+
+### 결과
+
+<img width="531" height="339" alt="image" src="https://github.com/user-attachments/assets/8937f8be-c8f3-4de4-8c20-b64a36b99b66" />
+
+
+### 분석
+- 현재 구조는 전체 데이터를 메모리에 올리므로 데이터 수 증가에 따라 메모리 사용량이 증가한다.
+- 검색은 리스트 순차 탐색 방식이므로 O(n)이다.
+- 저장은 전체 JSON 파일을 다시 쓰므로 데이터가 많아질수록 저장 비용이 증가한다.
+
+### 개선 방향
+- ID 기반 딕셔너리 인덱스 도입
+- 화면 출력 페이징 적용
+- 데이터가 더 커질 경우 SQLite 등으로 저장 방식 변경 고려
 
 ---
 
-## 16. 프로젝트 요약
+## 13. 백업 파일 생성
+
+### 백업 및 복구 정책
+
+이 프로젝트는 `state.json` 저장 전 기존 파일을 `state.json.bak`로 백업합니다.
+
+#### 저장 정책
+- `state.json`이 이미 존재하면, 새로 저장하기 전에 `state.json.bak` 파일을 생성합니다.
+- 이를 통해 최근 정상 저장본 1개를 보관합니다.
+
+#### 복구 절차
+1. 프로그램 시작 시 `state.json`을 읽습니다.
+2. 파일이 없거나 JSON 손상이 있으면 `state.json.bak`로 복구를 시도합니다.
+3. 백업 복구가 성공하면 다시 `state.json`에 저장합니다.
+4. 백업도 실패하면 기본 데이터로 초기화하고 저장합니다.
+
+#### 한계
+- 현재는 최근 1개 백업만 유지합니다.
+- 필요하면 추후 다중 백업(날짜/시간 기반)으로 확장할 수 있습니다.
+
+기능 구현
+
+```bash
+import os
+import json
+import shutil
+
+STATE_FILE = "state.json"
+BACKUP_FILE = "state.json.bak"
+
+def save_data(self):
+    data = {
+        "quizzes": [quiz.to_dict() for quiz in self.quizzes]
+    }
+
+    try:
+        # 기존 state.json이 있으면 백업 생성
+        if os.path.exists(STATE_FILE):
+            shutil.copyfile(STATE_FILE, BACKUP_FILE)
+
+        with open(STATE_FILE, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+
+    except OSError as e:
+        print(f"데이터 저장 중 오류가 발생했습니다: {e}")
+
+def load_data(self):
+    try:
+        with open(STATE_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+
+        self.quizzes = [Quiz.from_dict(q) for q in data.get("quizzes", [])]
+
+    except (FileNotFoundError, json.JSONDecodeError, OSError):
+        print("state.json 파일에 문제가 있습니다. 백업 파일로 복구를 시도합니다.")
+
+        try:
+            with open(BACKUP_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+
+            self.quizzes = [Quiz.from_dict(q) for q in data.get("quizzes", [])]
+            print("백업 파일에서 데이터를 복구했습니다.")
+
+            # 복구한 내용을 다시 원본 파일에 저장
+            self.save_data()
+
+        except (FileNotFoundError, json.JSONDecodeError, OSError):
+            print("백업 파일도 사용할 수 없어 기본 데이터로 초기화합니다.")
+            self.quizzes = self.create_default_quizzes()
+            self.save_data()
+
+```
+현재 프로젝트는 `state.json` 저장 전 기존 파일을 `state.json.bak`로 백업합니다.
+로드 시 `state.json`이 손상되었으면 `.bak` 파일로 복구를 시도하고,
+백업도 실패하면 기본 데이터로 초기화합니다.
+
+---
+
+## 14. 요구사항 변경 시 예상 수정 범위
+이 프로젝트는 퀴즈 모델, 점수 계산, 파일 저장/복구 기능이 서로 연결되어 있습니다.
+따라서 요구사항이 변경되면 아래 항목을 함께 확인해야 합니다.
+
+### 1. 점수 계산 규칙 변경
+예: 정답 점수 변경, 오답 감점 추가, 난이도별 점수 차등 적용
+
+수정 대상:
+- 점수 계산 로직이 있는 메서드(예: `play_quiz()`)
+- 점수 관련 속성(예: `self.score`)
+- 점수 출력 문구
+- 점수를 저장하는 경우 `save_data()` / `load_data()`
+
+### 2. 퀴즈 데이터 구조 변경
+예: `hint`, `difficulty`, `category` 속성 추가
+
+수정 대상:
+- `Quiz` 클래스
+- `__init__`
+- `to_dict()`
+- `from_dict()`
+- 기본 퀴즈 생성 부분
+- `save_data()` / `load_data()`
+
+### 3. 저장 형식 변경
+예: `state.json`에 사용자 기록, 통계, 마지막 실행 정보 추가
+
+수정 대상:
+- `save_data()`
+- `load_data()`
+- 기본값 초기화 로직
+- 백업/복구 로직(`state.json.bak`)
+
+### 4. 입력 방식 변경
+예: 메뉴 선택 방식 변경, 숫자 입력 검증 강화
+
+수정 대상:
+- 입력 처리 메서드(예: `input_number()`)
+- 메뉴 처리 로직
+- 예외 처리(`ValueError`, `KeyboardInterrupt`, `EOFError`)
+
+### 5. 복구 정책 변경
+예: 기본 초기화 대신 백업 우선 복구, 다중 백업 추가
+
+수정 대상:
+- `save_data()`
+- `load_data()`
+- 백업 파일 관리 방식
+- README 문서의 복구 절차 설명
+
+## 유지보수 시 확인 사항
+요구사항이 바뀌면 한 부분만 수정하지 않고,  
+`Quiz 모델 → 점수 계산 → 저장/복구 → 입력 처리 → 문서` 순서로 함께 점검해야 합니다.
+
+
+---
+
+## 15. 프로젝트 요약
 
 이 프로젝트는 Python을 이용해 콘솔 기반 퀴즈 게임을 구현한 과제입니다.
 
 `main.py`, `quiz.py`, `quiz_game.py`로 파일을 나누어 각각 실행, 퀴즈 문제, 게임 진행 역할을 담당하게 했습니다.
 
 또한 JSON 파일을 사용하여 퀴즈 데이터와 점수를 저장하고, Git과 GitHub를 사용하여 프로젝트를 관리했습니다.
-
----
-
-## 17. 한 줄 설명
-
-Python 클래스, JSON 저장 기능, Git 버전 관리를 활용한 콘솔 퀴즈 게임 프로젝트입니다.
-````
-
-README 내용 아주 잘 구성됐어요.  
-특히 과제 제출용이라면 **프로젝트 소개, 실행 방법, 파일별 역할, Git 사용 기록**이 들어가야 평가자가 보기 좋습니다.
