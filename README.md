@@ -4,8 +4,7 @@
 
 이 프로젝트는 Python으로 만든 콘솔 기반 퀴즈 게임입니다.
 
-사용자는 터미널에서 퀴즈를 풀 수 있고, 직접 새로운 퀴즈를 추가할 수 있습니다.  
-퀴즈 데이터와 최고 점수는 JSON 파일에 저장되어 프로그램을 종료한 후에도 유지됩니다.
+사용자는 터미널에서 퀴즈를 풀 수 있고, 직접 새로운 퀴즈를 추가할 수 있으며, 퀴즈 데이터와 최고 점수는 JSON 파일에 저장되어 프로그램을 종료한 후에도 유지됩니다.
 
 또한 Git과 GitHub를 사용하여 프로젝트 버전 관리를 수행하고, 브랜치 생성, 커밋, 병합, 푸시 등의 Git 명령어를 실습하는 것을 목표로 합니다.
 
@@ -99,6 +98,7 @@ if __name__ == "__main__":
 if __name__ == "__main__":
     main()
 ```
+
  이 파일이 직접 실행될 때만 main() 함수를 실행하라는 뜻
  "__main__" : 파이썬에서 프로그램의 시작점으로 실행된 파일에 붙는 특별한 이름
  
@@ -119,9 +119,10 @@ if __name__ == "__main__":
 이 파일에는 `Quiz` 클래스가 들어 있으며, 하나의 퀴즈 문제가 가져야 할 정보를 관리합니다.
 
 작성 코드
+
 ```text
 class Quiz:
-    def __init__(self, question, choices, answer): # 매개변
+    def __init__(self, question, choices, answer): # 매개변수
         if not isinstance(question, str) or question.strip() == "":
             raise ValueError("문제는 비어 있을 수 없습니다.")
 
@@ -175,7 +176,7 @@ class Quiz:
 - JSON 저장을 위한 딕셔너리 변환
 
 추가 개념:
-
+- 딕셔너리(dict) : 데이터를 **키(Key)와 값(Value)**의 쌍으로 저장하는 자료형 (예: {"name": "철수", "age": 20})
 - to_dict(self)가 인스턴스 메서드인 이유 : 이미 만들어진 개별 퀴즈 객체의 정보를 딕셔너리로 바꾸는 것
 - from_dict(cls, data)가 클래스 메서드인 이유 : from_dict를 호출하는 시점에는 아직 퀴즈 객체가 만들어지기 전이기 때문에 딕셔너리 데이터를 가지고 객체를 만들기 위해 클래스 사용
 
@@ -192,7 +193,7 @@ class Quiz:
 - 초기 설정
 ```text
 import json
-import os # 파일 존재 확
+import os # 파일 존재 확인
 from quiz import Quiz
 ```
 
